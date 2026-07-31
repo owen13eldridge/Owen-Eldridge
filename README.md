@@ -34,28 +34,30 @@ block in `index.html`:
 
 ```css
 :root {
-  --color-primary: #0B2545;   /* deep navy */
-  --color-accent: #A9843A;    /* muted bronze/gold */
+  --color-primary: #46564F;   /* dark slate-sage (evermay "EVER") */
+  --color-accent: #B9A47D;    /* warm tan/khaki (evermay "MAY") */
   --color-bg: #FAF8F4;
-  --font-header: 'Fraunces', Georgia, serif;
+  --font-header: 'Public Sans', sans-serif;
   --font-body: 'Inter', sans-serif;
   ...
 }
 ```
 
-These are placeholder values chosen to match a calm, editorial "fiduciary
-wealth management" aesthetic in the spirit of evermay.com. A direct fetch of
-evermay.com to confirm exact hex codes and font names returned an HTTP 403
-(blocked), so the palette/fonts here were not pulled directly from the site.
-To match it exactly:
+These values are matched directly to evermay.com's real logotype (a
+two-tone wordmark — dark slate-sage "EVER" + warm tan/khaki "MAY" — supplied
+directly as a logo image, since a live fetch of evermay.com is blocked) and
+to the bold sans-serif headline style used on their marketing site. To
+refine further:
 
-1. Get the real primary/accent hex codes and font family names from the
-   firm's brand guide or by inspecting evermay.com's CSS in a browser
-   (DevTools → Elements → computed styles).
+1. Confirm exact hex codes against the firm's brand guide if one exists —
+   the values above are close estimates sampled from the provided logo
+   artwork, not pixel-exact color picks.
 2. Update the `:root` variables above.
-3. Swap the placeholder logo — it's an inline `<svg class="logo-mark">` in
-   the `<header class="app-header">` block near the top of the `<body>`.
-   Replace it with an `<img src="your-logo.svg">` or the firm's actual SVG markup.
+3. The header wordmark is plain styled text — two `<span>`s
+   (`.wm-dark` / `.wm-accent`) inside `.wordmark` in the
+   `<header class="app-header">` block near the top of the `<body>`. Swap it
+   for `<img src="your-logo.svg">` if the firm provides real logo artwork
+   instead of recreating it in CSS.
 
 ## Customizing the compliance disclaimer
 
