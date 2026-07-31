@@ -31,6 +31,8 @@
     --color-low: #B0583F;            /* muted terracotta — "needs attention" */
     --color-mid: #B9A47D;            /* tan/khaki — "in progress" */
     --color-high: #3F5B3E;           /* deep green — "strength", kept muted/dark */
+    --color-danger: #A23B2E;         /* red flags — deal-killer risks */
+    --color-danger-bg: #FBEEEC;
 
     --font-header: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -237,15 +239,81 @@
   .note-body b { display: block; font-size: 0.88rem; margin-bottom: 2px; }
   .note-body span { font-size: 0.85rem; color: var(--color-text-muted); }
 
-  .next-step {
-    margin-top: 28px;
-    padding: 18px 20px;
+  /* ---------- Red flags ---------- */
+  .red-flags { margin-bottom: 30px; }
+  .red-flags-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .red-flags-heading h3 { color: var(--color-danger); }
+  .flag-card {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 14px 16px; margin-bottom: 10px;
+    border-radius: var(--radius-md);
+    background: var(--color-danger-bg);
+    border: 1px solid rgba(162,59,46,0.3);
+  }
+  .flag-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; background: var(--color-danger); }
+  .flag-card b { display: block; font-size: 0.88rem; color: var(--color-danger); margin-bottom: 2px; }
+  .flag-card span { font-size: 0.85rem; color: var(--color-text); }
+
+  /* ---------- Attractiveness vs. Readiness matrix ---------- */
+  .matrix-section { margin: 34px 0; }
+  .matrix-wrap { display: flex; gap: 26px; align-items: center; flex-wrap: wrap; }
+  .matrix-grid {
+    position: relative;
+    width: 220px; height: 220px;
+    flex-shrink: 0;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background:
+      linear-gradient(to right, transparent 49.5%, var(--color-border) 49.5%, var(--color-border) 50.5%, transparent 50.5%),
+      linear-gradient(to bottom, transparent 49.5%, var(--color-border) 49.5%, var(--color-border) 50.5%, transparent 50.5%);
+  }
+  .matrix-quadrant-label {
+    position: absolute;
+    font-size: 0.6rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--color-text-muted);
+    max-width: 96px;
+    line-height: 1.3;
+  }
+  .matrix-quadrant-label.q-tl { top: 8px; left: 8px; }
+  .matrix-quadrant-label.q-tr { top: 8px; right: 8px; text-align: right; }
+  .matrix-quadrant-label.q-bl { bottom: 8px; left: 8px; }
+  .matrix-quadrant-label.q-br { bottom: 8px; right: 8px; text-align: right; }
+  .matrix-dot {
+    position: absolute;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--color-accent-dark);
+    border: 3px solid var(--color-surface);
+    box-shadow: var(--shadow-med);
+    transform: translate(-50%, -50%);
+  }
+  .matrix-axis-label { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted); text-align: center; }
+  .matrix-axis-label.x { margin-top: 8px; }
+  .matrix-info { flex: 1; min-width: 220px; }
+  .matrix-quadrant-name { font-family: var(--font-header); font-size: 1.15rem; font-weight: 700; color: var(--color-primary); margin-bottom: 8px; }
+  .matrix-scores { font-size: 0.8rem; color: var(--color-text-muted); margin-bottom: 10px; }
+  .matrix-desc { font-size: 0.9rem; color: var(--color-text); }
+
+  /* ---------- Prioritized action plan ---------- */
+  .action-plan { margin-top: 28px; }
+  .action-item {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 16px 18px; margin-bottom: 10px;
     border-radius: var(--radius-md);
     background: rgba(185,164,125,0.14);
     border: 1px solid rgba(185,164,125,0.35);
   }
-  .next-step b { color: var(--color-primary); display: block; margin-bottom: 4px; font-size: 0.88rem; }
-  .next-step span { font-size: 0.9rem; color: var(--color-text); }
+  .action-num {
+    flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--color-accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.85rem;
+  }
+  .action-item b { display: block; font-size: 0.88rem; color: var(--color-primary); margin-bottom: 2px; }
+  .action-item span { font-size: 0.86rem; color: var(--color-text); }
 
   .export-panel { margin-top: 20px; }
   textarea#exportText {
@@ -302,6 +370,8 @@
     .bar-score { text-align: left; }
     .progress-step { font-size: 0.58rem; }
     .overall-score { font-size: 2.6rem; }
+    .matrix-wrap { flex-direction: column; }
+    .matrix-grid { width: 100%; max-width: 260px; }
   }
 
   /* Print / PDF fallback styles */
@@ -347,133 +417,116 @@
 
   var CATEGORIES = [
     {
-      id: 'business-value',
-      name: 'Business Value Readiness',
+      id: 'financial-readiness',
+      name: 'Financial Readiness',
+      subtitle: 'The Value & Wealth Gap',
+      weight: 0.30,
+      questions: [
+        {
+          text: 'Does the owner know the exact dollar amount needed from the sale to fund retirement?',
+          caption: '1 = No idea what number is needed · 5 = Precise, advisor-validated target number',
+          action: 'Work with your wealth advisor to calculate the exact post-tax number needed from a sale to fund retirement.'
+        },
+        {
+          text: "Are the company's financial statements audited or reviewed by a CPA?",
+          caption: '1 = No CPA involvement, internal only · 5 = Audited or reviewed by a CPA annually',
+          action: 'Engage a CPA to complete an audit or formal review of the last 2–3 years of financial statements.'
+        },
+        {
+          text: 'Has EBITDA grown consistently over the past 3 years?',
+          caption: '1 = Flat or declining EBITDA · 5 = Consistent 3-year EBITDA growth',
+          action: 'Identify the drivers behind flat or declining EBITDA and build a 90-day margin improvement plan.'
+        },
+        {
+          text: 'Has a corporate structure review (e.g., LLC vs. S-Corp vs. C-Corp) been completed to reduce exit taxes?',
+          caption: '1 = Never reviewed · 5 = Recently reviewed and optimized',
+          action: 'Schedule a corporate structure review with a tax advisor to identify exit tax savings opportunities.'
+        }
+      ],
+      notes: {
+        low: 'The financial picture underlying an exit needs real work — a buyer, and the owner’s own retirement, are exposed without this.',
+        mid: 'Good financial groundwork, but a few gaps could still limit sale price or post-exit security.',
+        high: 'This is a strength — the business’s financials and the owner’s exit number are well understood.'
+      }
+    },
+    {
+      id: 'personal-readiness',
+      name: 'Personal Readiness',
+      subtitle: 'Life After Business',
       weight: 0.25,
       questions: [
         {
-          text: 'Has a formal business valuation been completed in the last 12–24 months?',
-          caption: '1 = No valuation ever completed · 5 = Recent formal valuation on file'
+          text: "Does the owner have a concrete personal, philanthropic, or professional plan for “what's next”?",
+          caption: '1 = No plan / hasn’t considered it · 5 = Clear, concrete plan in place',
+          action: 'Spend time defining what life looks like after the business — purpose, time, identity, and next chapter.'
         },
         {
-          text: "Has the business reduced its day-to-day dependence on the owner (key customer relationships, decisions, operations)?",
-          caption: '1 = Business cannot run without the owner · 5 = Business runs smoothly without the owner'
+          text: 'Are family members and spouses aligned on the timeline and terms of the exit?',
+          caption: '1 = No alignment / hasn’t been discussed · 5 = Fully aligned on timeline and terms',
+          action: 'Open a structured conversation with family and co-owners about exit timeline, terms, and expectations.'
         },
         {
-          text: 'Are the financials clean, well-documented, and easy for a buyer to review?',
-          caption: '1 = Disorganized, not buyer-ready · 5 = Clean, well-documented, buyer-ready'
+          text: 'Are updated wills, trusts, and powers of attorney already in place?',
+          caption: '1 = Outdated or nonexistent · 5 = Fully updated and in place',
+          action: 'Meet with an estate attorney to update wills, trusts, and powers of attorney to reflect current ownership.'
         },
         {
-          text: 'Is revenue diversified across multiple customers and products, rather than concentrated?',
-          caption: '1 = Highly concentrated · 5 = Well diversified'
+          text: "Is less than 70% of the owner's net worth tied up inside the business?",
+          caption: '1 = More than 70% of net worth is in the business · 5 = Well diversified, well under 70%',
+          critical: true,
+          redFlag: 'Concentration of Wealth: More than 70% of the owner’s net worth is tied up in the business. A discounted or delayed sale would leave retirement severely exposed.',
+          action: 'Build a plan to diversify net worth outside the business ahead of a sale.'
         }
       ],
       notes: {
-        low: 'Value drivers still need work — this is an area buyers scrutinize first, and it needs attention before going to market.',
-        mid: 'Good progress on business value — but a few gaps remain worth addressing before a sale.',
-        high: 'This is a strength — the business is well positioned from a value and buyer-readiness standpoint.'
-      },
-      nextStep: 'Prioritize a formal business valuation and start cleaning up financial documentation and buyer-readiness — this is typically scrutinized first in a sale process.'
+        low: 'The personal side of the exit — the part that causes most deals to unravel post-closing — needs attention.',
+        mid: 'Good progress personally, but a few gaps are worth closing before a sale.',
+        high: 'This is a strength — the owner is personally and emotionally prepared for what’s next.'
+      }
     },
     {
-      id: 'personal-financial',
-      name: 'Personal Financial Readiness',
-      weight: 0.25,
+      id: 'business-readiness',
+      name: 'Business Readiness & Attractiveness',
+      subtitle: 'The Four Capitals',
+      weight: 0.45,
       questions: [
         {
-          text: "Has the owner diversified personal net worth outside the business, reducing concentration risk?",
-          caption: '1 = Nearly all net worth is in the business · 5 = Well diversified outside the business'
+          text: "Can the business run smoothly for 30 consecutive days without the owner's involvement?",
+          caption: '1 = Would not survive a week without the owner · 5 = Runs smoothly a full 30 days without the owner',
+          critical: true,
+          redFlag: 'Owner Dependence: The business cannot run without the owner for even a short period. Most buyers will discount value heavily or walk away entirely.',
+          action: 'Delegate key owner responsibilities and test whether the business can run 30 days without you.'
         },
         {
-          text: 'Has a post-sale income/cash-flow plan been modeled with an advisor?',
-          caption: '1 = No plan modeled · 5 = Detailed plan modeled and reviewed'
+          text: 'Is revenue diversified enough that no single customer accounts for more than 10–15% of total revenue?',
+          caption: '1 = One or more customers well above 15% · 5 = Well diversified, no customer above 10%',
+          critical: true,
+          redFlag: 'Customer Concentration: A single customer represents an outsized share of revenue. Losing that relationship could sink a deal or trigger a major valuation discount.',
+          action: 'Develop a plan to win new customers and reduce reliance on any single account above 10–15% of revenue.'
         },
         {
-          text: 'Does the owner have a clear target sale number needed to fund retirement/goals?',
-          caption: '1 = No target number identified · 5 = Clear, advisor-validated target number'
+          text: 'Are standard operating procedures (SOPs) fully documented and utilized by staff?',
+          caption: '1 = Undocumented, tribal knowledge only · 5 = Fully documented SOPs used daily',
+          action: "Document core SOPs for the business's key processes and train staff to follow them."
+        },
+        {
+          text: "Are the company's brand, culture, and core values clearly defined and well-regarded in the market?",
+          caption: '1 = Undefined / not distinct in the market · 5 = Clearly defined and well-regarded',
+          action: "Define the company's brand, culture, and core values in writing and reinforce them across the team."
+        },
+        {
+          text: 'Are all contracts, employee agreements, and intellectual property protections up-to-date and legally binding?',
+          caption: '1 = Outdated, missing, or unclear · 5 = Fully up-to-date and binding',
+          critical: true,
+          redFlag: 'Legal Exposure: Contracts, employee agreements, or IP protections have real gaps. These are commonly uncovered — and can kill deals — during buyer due diligence.',
+          action: 'Have legal counsel audit contracts, employee agreements, and IP protections for gaps.'
         }
       ],
       notes: {
-        low: 'Personal financial planning around the exit needs attention before the owner can confidently go to market.',
-        mid: 'Good progress on personal financial readiness — a few gaps remain worth closing with your advisor.',
-        high: 'This is a strength — the owner is well positioned financially for a future exit.'
-      },
-      nextStep: 'Work with your advisor to model post-sale cash flow and confirm the sale number needed to fund retirement and other goals.'
-    },
-    {
-      id: 'personal-family',
-      name: 'Personal & Family Readiness',
-      weight: 0.15,
-      questions: [
-        {
-          text: 'Does the owner have a plan for what comes next personally (purpose, time, identity)?',
-          caption: '1 = No plan / hasn’t considered it · 5 = Clear, well-developed plan'
-        },
-        {
-          text: 'Has the owner discussed exit timeline and goals with family or co-owners?',
-          caption: '1 = No discussion has occurred · 5 = Fully aligned with family/co-owners'
-        },
-        {
-          text: 'Is the owner willing to stay on transitionally if a buyer requires it (earnout, consulting period)?',
-          caption: '1 = Not willing / unclear · 5 = Fully willing, terms considered'
-        }
-      ],
-      notes: {
-        low: 'Personal and family alignment on the exit needs attention before moving forward.',
-        mid: 'Good progress here, but a few gaps remain worth addressing with family or co-owners.',
-        high: 'This is a strength — the owner and family are well aligned on the path ahead.'
-      },
-      nextStep: 'Take time to clarify what life looks like after the sale, and open the conversation with family or co-owners about timeline and goals.'
-    },
-    {
-      id: 'structural-succession',
-      name: 'Structural & Succession Readiness',
-      weight: 0.20,
-      questions: [
-        {
-          text: 'Could the business run smoothly for 3–6 months without the owner present?',
-          caption: '1 = Would struggle significantly · 5 = Would run smoothly'
-        },
-        {
-          text: 'Is there a documented management succession or continuity plan?',
-          caption: '1 = No plan exists · 5 = Fully documented plan in place'
-        },
-        {
-          text: 'Are key employees under retention agreements or incentive plans?',
-          caption: '1 = No agreements in place · 5 = Key employees fully covered'
-        }
-      ],
-      notes: {
-        low: 'Structural and succession gaps need attention before this business is ready to go to market.',
-        mid: 'Good progress on succession planning, but a few gaps remain worth addressing.',
-        high: 'This is a strength — the business is well positioned structurally to operate without the owner.'
-      },
-      nextStep: 'Build out a documented management succession plan and reduce the business’s day-to-day dependence on the owner.'
-    },
-    {
-      id: 'risk-contingency',
-      name: 'Risk & Contingency Readiness',
-      weight: 0.15,
-      questions: [
-        {
-          text: 'Is a buy-sell agreement in place and properly funded (e.g., life insurance)?',
-          caption: '1 = No agreement in place · 5 = In place and fully funded'
-        },
-        {
-          text: 'Is the owner’s estate plan updated to reflect current business ownership?',
-          caption: '1 = Outdated or nonexistent · 5 = Current, fully reflects ownership'
-        },
-        {
-          text: 'Is key-person insurance in place?',
-          caption: '1 = Not in place · 5 = Fully in place'
-        }
-      ],
-      notes: {
-        low: 'Risk and contingency protections need attention before this business is ready to go to market.',
-        mid: 'Good progress here, but a few contingency gaps remain worth closing.',
-        high: 'This is a strength — the business and family are well protected against key risks.'
-      },
-      nextStep: 'Put a funded buy-sell agreement, an updated estate plan, and key-person insurance in place to protect the business and your family.'
+        low: 'Buyers will discount heavily here — the Four Capitals that make a business sellable still need significant work.',
+        mid: 'Solid attractiveness fundamentals, but a few capital gaps remain that a buyer will flag in diligence.',
+        high: 'This is a strength — the business is well positioned across the Four Capitals that drive buyer interest and valuation.'
+      }
     }
   ];
 
@@ -637,7 +690,7 @@
       '<div class="card">' +
         '<div class="category-header">' +
           '<h2>' + cat.name + '<span class="category-weight">' + Math.round(cat.weight * 100) + '% weight</span></h2>' +
-          '<p class="category-subtitle">Category ' + (catIdx + 1) + ' of ' + CATEGORIES.length + '</p>' +
+          '<p class="category-subtitle">Category ' + (catIdx + 1) + ' of ' + CATEGORIES.length + (cat.subtitle ? ' &middot; ' + cat.subtitle : '') + '</p>' +
         '</div>' +
         '<div class="scale-legend">' + legendHtml + '</div>' +
         questionsHtml +
@@ -692,28 +745,48 @@
      RENDER: RESULTS
      ============================================================ */
 
+  function getQuadrant(x, y) {
+    if (x >= 50 && y >= 50) return { label: 'Exit Ready', desc: 'Both the business and the owner are ready. This is the strongest position to launch a sale process from.' };
+    if (x >= 50 && y < 50) return { label: 'Business Ready, Owner Not', desc: 'The business could attract a buyer today, but the owner isn’t personally or financially ready to let go. Prioritize personal and financial planning before going to market.' };
+    if (x < 50 && y >= 50) return { label: 'Owner Ready, Business Not', desc: 'The owner is personally and financially prepared, but the business isn’t attractive enough yet to maximize value. Prioritize the Four Capitals work before going to market.' };
+    return { label: 'Early Stage', desc: 'Neither the business nor the owner is ready yet. Expect a longer runway — focus on foundational work across both dimensions.' };
+  }
+
   function computeResultsData() {
     var catScores = CATEGORIES.map(function (cat, i) {
       var raw = categoryRawScore(i);
       var band = noteBand(raw);
       return {
+        id: cat.id,
         name: cat.name,
         weight: cat.weight,
         score: raw,
         band: band,
-        note: cat.notes[band],
-        nextStep: cat.nextStep
+        note: cat.notes[band]
       };
     });
     var overall = overallScore();
     var tier = getTier(overall);
 
-    var lowest = catScores[0];
-    for (var i = 1; i < catScores.length; i++) {
-      if (catScores[i].score < lowest.score) lowest = catScores[i];
-    }
+    var byId = {};
+    catScores.forEach(function (c) { byId[c.id] = c; });
+    var businessX = byId['business-readiness'].score;
+    var ownerY = (byId['financial-readiness'].score + byId['personal-readiness'].score) / 2;
+    var matrix = { x: businessX, y: ownerY, quadrant: getQuadrant(businessX, ownerY) };
 
-    return { catScores: catScores, overall: overall, tier: tier, lowest: lowest };
+    var redFlags = [];
+    var allQuestions = [];
+    CATEGORIES.forEach(function (cat, catIdx) {
+      cat.questions.forEach(function (q, qIdx) {
+        var score = state.answers[catIdx + '-' + qIdx] || 0;
+        if (q.critical && score <= 2) redFlags.push({ text: q.redFlag });
+        allQuestions.push({ catName: cat.name, text: q.text, action: q.action, score: score });
+      });
+    });
+    allQuestions.sort(function (a, b) { return a.score - b.score; });
+    var actionPlan = allQuestions.slice(0, 3);
+
+    return { catScores: catScores, overall: overall, tier: tier, matrix: matrix, redFlags: redFlags, actionPlan: actionPlan };
   }
 
   function buildExportText(data) {
@@ -728,7 +801,18 @@
       lines.push(c.name + ': ' + Math.round(c.score) + '/100 — ' + c.note);
     });
     lines.push('');
-    lines.push('Next recommended step: ' + data.lowest.nextStep);
+    lines.push('Attractiveness vs. Readiness: ' + Math.round(data.matrix.x) + '/100 business attractiveness, ' + Math.round(data.matrix.y) + '/100 owner readiness — ' + data.matrix.quadrant.label);
+    lines.push(data.matrix.quadrant.desc);
+    lines.push('');
+    if (data.redFlags.length) {
+      lines.push('RED FLAG ALERTS:');
+      data.redFlags.forEach(function (f) { lines.push('- ' + f.text); });
+      lines.push('');
+    }
+    lines.push('Your Next 90 Days — Top Priorities:');
+    data.actionPlan.forEach(function (a, i) {
+      lines.push((i + 1) + '. [' + a.catName + '] ' + a.action);
+    });
     lines.push('');
     lines.push('---');
     lines.push(DISCLAIMER);
@@ -754,6 +838,48 @@
       '</div>';
     }).join('');
 
+    var redFlagsHtml = '';
+    if (data.redFlags.length) {
+      redFlagsHtml = '<div class="red-flags">' +
+        '<div class="red-flags-heading"><h3>Red Flag Alerts</h3></div>' +
+        data.redFlags.map(function (f) {
+          var idx = f.text.indexOf(':');
+          var label = idx >= 0 ? f.text.slice(0, idx) : 'Red Flag';
+          var rest = idx >= 0 ? f.text.slice(idx + 1).trim() : f.text;
+          return '<div class="flag-card"><div class="flag-dot"></div><div><b>' + escapeHtml(label) + '</b><span>' + escapeHtml(rest) + '</span></div></div>';
+        }).join('') +
+      '</div>';
+    }
+
+    var matrixHtml =
+      '<div class="matrix-section">' +
+        '<h3 style="margin-bottom:14px;">Attractiveness vs. Readiness</h3>' +
+        '<div class="matrix-wrap">' +
+          '<div>' +
+            '<div class="matrix-grid">' +
+              '<div class="matrix-quadrant-label q-tl">Owner Ready,<br>Business Not</div>' +
+              '<div class="matrix-quadrant-label q-tr">Exit Ready</div>' +
+              '<div class="matrix-quadrant-label q-bl">Early Stage</div>' +
+              '<div class="matrix-quadrant-label q-br">Business Ready,<br>Owner Not</div>' +
+              '<div class="matrix-dot" style="left:' + data.matrix.x + '%; top:' + (100 - data.matrix.y) + '%;"></div>' +
+            '</div>' +
+            '<div class="matrix-axis-label x">Business Attractiveness &rarr;</div>' +
+          '</div>' +
+          '<div class="matrix-info">' +
+            '<div class="matrix-quadrant-name">' + data.matrix.quadrant.label + '</div>' +
+            '<div class="matrix-scores">Business Attractiveness: ' + Math.round(data.matrix.x) + '/100 &nbsp;&middot;&nbsp; Owner Readiness: ' + Math.round(data.matrix.y) + '/100</div>' +
+            '<div class="matrix-desc">' + data.matrix.quadrant.desc + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    var actionHtml = '<div class="action-plan">' +
+      '<h3 style="margin-bottom:14px;">Your Next 90 Days</h3>' +
+      data.actionPlan.map(function (a, i) {
+        return '<div class="action-item"><div class="action-num">' + (i + 1) + '</div><div><b>' + escapeHtml(a.catName) + '</b><span>' + escapeHtml(a.action) + '</span></div></div>';
+      }).join('') +
+    '</div>';
+
     appEl.innerHTML =
       '<div class="card">' +
         '<div class="results-hero">' +
@@ -763,12 +889,16 @@
           '<p class="tier-desc">' + data.tier.desc + '</p>' +
         '</div>' +
 
+        redFlagsHtml +
+
         '<h3 style="margin-bottom:18px;">Category Breakdown</h3>' +
         barsHtml +
 
         '<div class="category-notes">' + notesHtml + '</div>' +
 
-        '<div class="next-step"><b>Next recommended step</b><span>' + data.lowest.nextStep + '</span></div>' +
+        matrixHtml +
+
+        actionHtml +
 
         '<div class="export-panel">' +
           '<div class="btn-row" style="justify-content:flex-start; margin-top:26px;">' +
@@ -960,18 +1090,100 @@
     doc.line(margin, y, pageWidth - margin, y);
     y += 22;
 
-    doc.setFillColor(250, 246, 235);
-    var stepLines = doc.splitTextToSize(data.lowest.nextStep, pageWidth - margin * 2 - 20);
-    doc.roundedRect(margin, y - 14, pageWidth - margin * 2, stepLines.length * 12 + 34, 6, 6, 'F');
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9.5);
-    doc.setTextColor(slate[0], slate[1], slate[2]);
-    doc.text('Next recommended step', margin + 10, y + 2);
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(30, 37, 48);
-    doc.text(stepLines, margin + 10, y + 16);
-    y += stepLines.length * 12 + 40;
+    if (data.redFlags.length) {
+      var danger = [162, 59, 46];
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.setTextColor(danger[0], danger[1], danger[2]);
+      doc.text('Red Flag Alerts', margin, y);
+      y += 16;
+      data.redFlags.forEach(function (f) {
+        var idx = f.text.indexOf(':');
+        var label = idx >= 0 ? f.text.slice(0, idx) : 'Red Flag';
+        var rest = idx >= 0 ? f.text.slice(idx + 1).trim() : f.text;
+        var flagLines = doc.splitTextToSize(rest, pageWidth - margin * 2 - 20);
+        var boxH = flagLines.length * 11 + 26;
+        doc.setFillColor(251, 238, 236);
+        doc.roundedRect(margin, y - 12, pageWidth - margin * 2, boxH, 5, 5, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.setTextColor(danger[0], danger[1], danger[2]);
+        doc.text(label, margin + 10, y);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.setTextColor(30, 37, 48);
+        doc.text(flagLines, margin + 10, y + 13);
+        y += boxH + 10;
+        if (y > 660) { doc.addPage(); y = 60; }
+      });
+      y += 8;
+    }
 
+    if (y > 560) { doc.addPage(); y = 60; }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.setTextColor(slate[0], slate[1], slate[2]);
+    doc.text('Attractiveness vs. Readiness', margin, y);
+    y += 16;
+
+    var gridSize = 110;
+    var gridX = margin;
+    var gridY = y;
+    doc.setDrawColor(230, 226, 214);
+    doc.setLineWidth(1);
+    doc.rect(gridX, gridY, gridSize, gridSize);
+    doc.line(gridX + gridSize / 2, gridY, gridX + gridSize / 2, gridY + gridSize);
+    doc.line(gridX, gridY + gridSize / 2, gridX + gridSize, gridY + gridSize / 2);
+    var dotX = gridX + (data.matrix.x / 100) * gridSize;
+    var dotY = gridY + gridSize - (data.matrix.y / 100) * gridSize;
+    doc.setFillColor(tan[0], tan[1], tan[2]);
+    doc.circle(dotX, dotY, 4, 'F');
+
+    var infoX = gridX + gridSize + 24;
+    var infoY = gridY + 14;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(slate[0], slate[1], slate[2]);
+    doc.text(data.matrix.quadrant.label, infoX, infoY);
+    infoY += 14;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.setTextColor(muted[0], muted[1], muted[2]);
+    doc.text('Business Attractiveness: ' + Math.round(data.matrix.x) + '/100', infoX, infoY);
+    infoY += 11;
+    doc.text('Owner Readiness: ' + Math.round(data.matrix.y) + '/100', infoX, infoY);
+    infoY += 14;
+    doc.setTextColor(30, 37, 48);
+    var quadLines = doc.splitTextToSize(data.matrix.quadrant.desc, pageWidth - margin - infoX);
+    doc.text(quadLines, infoX, infoY);
+
+    y = gridY + gridSize + 26;
+    if (y > 620) { doc.addPage(); y = 60; }
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.setTextColor(slate[0], slate[1], slate[2]);
+    doc.text('Your Next 90 Days', margin, y);
+    y += 16;
+
+    data.actionPlan.forEach(function (a, i) {
+      var actionLines = doc.splitTextToSize(a.action, pageWidth - margin * 2 - 24);
+      var boxH = actionLines.length * 12 + 24;
+      doc.setFillColor(247, 243, 235);
+      doc.roundedRect(margin, y - 12, pageWidth - margin * 2, boxH, 5, 5, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(slate[0], slate[1], slate[2]);
+      doc.text((i + 1) + '. ' + a.catName, margin + 10, y);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(30, 37, 48);
+      doc.text(actionLines, margin + 10, y + 13);
+      y += boxH + 8;
+      if (y > 680) { doc.addPage(); y = 60; }
+    });
+
+    y += 10;
     if (y > 640) { doc.addPage(); y = 60; }
     doc.setDrawColor(230, 226, 214);
     doc.line(margin, y, pageWidth - margin, y);

@@ -72,19 +72,65 @@ var DISCLAIMER = '... Please consult your Wealth Advisor, ... [Insert Firm Discl
 Replace `[Insert Firm Disclaimer Here]` with the firm's actual compliance
 language before using this internally.
 
+## Assessment framework
+
+13 questions across 3 sections, following the CEPA (Certified Exit Planning
+Advisor) model:
+
+1. **Financial Readiness** (The Value & Wealth Gap) — 4 questions: owner's
+   target sale number, CPA-reviewed financials, 3-year EBITDA trend,
+   corporate structure/tax review.
+2. **Personal Readiness** (Life After Business) — 4 questions: post-exit
+   plan, family/spouse alignment, estate planning documents, net worth
+   diversification outside the business.
+3. **Business Readiness & Attractiveness** (The Four Capitals) — 5
+   questions covering Human Capital (owner dependence), Customer Capital
+   (concentration risk), Structural Capital (documented SOPs), Social
+   Capital (brand/culture), and Legal & Compliance.
+
 ## Scoring logic
 
-- Each of the 14 questions is answered on a 1–5 scale.
+- Each question is answered on a 1–5 scale.
 - Category score = average of its questions' scores, rescaled to 0–100:
   `(avg - 1) / 4 * 100`.
 - Overall score = sum of each category's 0–100 score multiplied by its
-  weight (Business Value 25%, Personal Financial 25%, Personal & Family 15%,
-  Structural & Succession 20%, Risk & Contingency 15% — weights sum to 100%).
+  weight (Financial Readiness 30%, Personal Readiness 25%, Business
+  Readiness & Attractiveness 45% — weights sum to 100%).
 - Tiers: 0–40 Early Stage, 41–70 Developing, 71–90 Well Prepared, 91–100 Exit Ready.
 - Per-category plain-English notes use the same low (<41) / mid (41–70) /
   high (>70) bands as the tiers.
-- The "next recommended step" on the results screen and in the export always
-  targets the single lowest-scoring category.
+
+## Attractiveness vs. Readiness matrix
+
+The results screen plots two derived axes on a 2x2 grid:
+
+- **X (Business Attractiveness)** = the Business Readiness & Attractiveness
+  category score.
+- **Y (Owner Readiness)** = the unweighted average of Financial Readiness
+  and Personal Readiness category scores.
+
+A score of 50 on each axis is the quadrant midpoint. The four quadrants —
+Early Stage, Business Ready/Owner Not, Owner Ready/Business Not, and Exit
+Ready — surface the common real-world mismatch where a business could sell
+today but the owner isn't personally/financially ready (or vice versa).
+
+## Red flag alerts
+
+A handful of questions are marked as deal-killer indicators in the code
+(`critical: true` on the question object): owner dependence, customer
+concentration, net worth concentration (>70% in the business), and legal/IP
+gaps. Any critical question answered 1 or 2 surfaces as a red, top-of-results
+alert regardless of its category's overall score — these are the risks that
+most commonly sink a deal or its price, independent of how the rest of the
+category scores.
+
+## Prioritized action plan ("Your Next 90 Days")
+
+Every question carries a short `action` sentence. The results screen ranks
+all 13 answered questions by raw score (ties broken by question order) and
+shows the 3 lowest-scoring ones as a numbered action plan — regardless of
+which category they fall in, so the advisor and owner always see the
+single highest-leverage next steps first.
 
 ## No PII, no persistence
 
